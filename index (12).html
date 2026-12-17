@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,viewport-fit=cover"/>
+<title>Homigo - Ghar Bethe Saab Service</title>
+<meta name="claude:search" content="Homigo is a mobile-style home services app prototype for India. Customers book electricians, plumbers, cooks, makeup artists and more, track the worker live on a map and verify entry with an OTP. Includes a worker mode and 10 Indian languages. Dark blue and cyan design."/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:#020B18;font-family:'Inter',sans-serif;display:flex;justify-content:center;}
+#root{width:100%;max-width:430px;min-height:100vh;background:#020B18;color:#fff;overflow-x:hidden;}
+::-webkit-scrollbar{display:none;}
+input,button{font-family:'Inter',sans-serif;outline:none;}
+button:active{opacity:0.85;transform:scale(0.97);}
+
+@keyframes slideUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideInLeft{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes floatAnim{0%,100%{transform:translateY(0px)}33%{transform:translateY(-10px)}66%{transform:translateY(-5px)}}
+@keyframes ping{0%{transform:scale(1);opacity:1}100%{transform:scale(2.2);opacity:0}}
+@keyframes rotateSlow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+@keyframes waveScale{0%,100%{transform:scaleY(0.4)}50%{transform:scaleY(1)}}
+@keyframes blobPulse{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.08) rotate(3deg)}}
+@keyframes gradMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes cardPop{0%{opacity:0;transform:translateY(20px) scale(0.95)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes rippleOut{0%{transform:scale(0.8);opacity:0.8}100%{transform:scale(2.5);opacity:0}}
+@keyframes navGlow{0%,100%{box-shadow:0 0 8px rgba(0,210,255,0.3)}50%{box-shadow:0 0 20px rgba(0,210,255,0.7)}}
+
+.su{animation:slideUp 0.45s cubic-bezier(0.34,1.56,0.64,1) both;}
+.su1{animation:slideUp 0.45s 0.09s cubic-bezier(0.34,1.56,0.64,1) both;}
+.su2{animation:slideUp 0.45s 0.18s cubic-bezier(0.34,1.56,0.64,1) both;}
+.su3{animation:slideUp 0.45s 0.27s cubic-bezier(0.34,1.56,0.64,1) both;}
+.sl{animation:slideInLeft 0.4s cubic-bezier(0.34,1.56,0.64,1) both;}
+.fi{animation:fadeIn 0.5s ease both;}
+.float{animation:floatAnim 4s ease-in-out infinite;}
+.blob{animation:blobPulse 6s ease-in-out infinite;}
+.card-pop{animation:cardPop 0.4s cubic-bezier(0.34,1.56,0.64,1) both;}
+.shimmer{background:linear-gradient(90deg,transparent,rgba(255,255,255,0.06),transparent);background-size:400px 100%;animation:shimmer 2s infinite;}
+
+/* Glass morphism */
+.glass{background:rgba(255,255,255,0.04);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.08);}
+.glass-blue{background:rgba(0,150,255,0.08);backdrop-filter:blur(20px);border:1px solid rgba(0,210,255,0.15);}
+
+/* Animated gradient bg */
+.grad-bg{background:linear-gradient(-45deg,#020B18,#041828,#061E35,#020B18);background-size:400% 400%;animation:gradMove 8s ease infinite;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect}=React;
+
+/* TRANSLATIONS */
+const T={
+  en:{
+    appName:"Homigo",appTag:"Trusted Home Services, Anytime",
+    welcome:"Welcome back!",welcomeSub:"Sign in to continue",
+    signup:"Create Account",signupSub:"Join thousands of happy customers",
+    phone:"Phone Number",name:"Full Name",email:"Email (optional)",
+    sendOtp:"Send OTP",verifyOtp:"Verify & Continue",
+    otpTitle:"Verify Phone",otpSub:"Enter the 6-digit code sent to",
+    noAccount:"Don't have an account?",hasAccount:"Already have an account?",
+    signupLink:"Sign up",loginLink:"Sign in",
+    resend:"Resend OTP",demoHint:"Demo: use 1 2 3 4 5 6",
+    customer:"Customer",worker:"Worker",
+    bookServices:"Book home services",earnMoney:"Earn with your skills",
+    iAm:"I am a",continueBtn:"Continue",
+    home:"Home",bookings:"Bookings",bazaar:"Bazaar",alerts:"Alerts",profile:"Profile",
+    search:"Search services...",emergency:"Emergency Service",emergencySub:"30-min guaranteed response",
+    bookNow:"Book Now",allServices:"All Services",available:"available",
+    chooseWorker:"Choose a Professional",allVerified:"All workers background verified",
+    confirmBook:"Confirm Booking",
+    liveTracking:"Live Tracking",otpEntry:"Enter OTP",
+    otpEntryTitle:"Verify Worker Entry",otpEntrySub:"Share OTP with worker before they enter",
+    serviceComplete:"Service Complete!",rateExp:"Rate your experience",
+    total:"Total Paid",bookAnother:"Book Another Service",
+    myBookings:"My Bookings",myProfile:"My Profile",notifications:"Notifications",
+    logout:"Logout",switchWorker:"Switch to Worker",
+    myEarnings:"My Earnings",myJobs:"Available Jobs",
+    walletBal:"Wallet Balance",transfer:"Transfer to Bank",
+    accept:"Accept",reject:"Decline",
+    topRated:"Top Rated",expert:"Expert",verified:"Verified",
+    orLogin:"or continue with",google:"Google",
+    langSelect:"Choose Language",
+  },
+  hi:{
+    appName:"Homigo",appTag:"भरोसेमंद होम सर्विस, कभी भी",
+    welcome:"वापस आपका स्वागत है!",welcomeSub:"जारी रखने के लिए साइन इन करें",
+    signup:"अकाउंट बनाएं",signupSub:"हजारों खुश ग्राहकों से जुड़ें",
+    phone:"फोन नंबर",name:"पूरा नाम",email:"ईमेल (वैकल्पिक)",
+    sendOtp:"OTP भेजें",verifyOtp:"वेरिफाई करें",
+    otpTitle:"फोन वेरिफाई करें",otpSub:"6-अंक का कोड भेजा गया",
+    noAccount:"अकाउंट नहीं है?",hasAccount:"पहले से अकाउंट है?",
+    signupLink:"साइन अप",loginLink:"साइन इन",
+    resend:"OTP दोबारा भेजें",demoHint:"डेमो: 1 2 3 4 5 6 डालें",
+    customer:"ग्राहक",worker:"कामगार",
+    bookServices:"होम सर्विस बुक करें",earnMoney:"अपनी स्किल से कमाएं",
+    iAm:"मैं हूं",continueBtn:"जारी रखें",
+    home:"होम",bookings:"बुकिंग",bazaar:"बाज़ार",alerts:"अलर्ट",profile:"प्रोफाइल",
+    search:"सर्विस खोजें...",emergency:"इमरजेंसी सर्विस",emergencySub:"30 मिनट में गारंटीड रिस्पॉन्स",
+    bookNow:"अभी बुक करें",allServices:"सभी सर्विस",available:"उपलब्ध",
+    chooseWorker:"प्रोफेशनल चुनें",allVerified:"सभी वर्कर वेरिफाइड हैं",
+    confirmBook:"बुकिंग कन्फर्म करें",
+    liveTracking:"लाइव ट्रैकिंग",otpEntry:"OTP डालें",
+    otpEntryTitle:"वर्कर एंट्री वेरिफाई करें",otpEntrySub:"वर्कर को अंदर आने से पहले OTP बताएं",
+    serviceComplete:"सर्विस पूरी हुई!",rateExp:"अपना अनुभव रेट करें",
+    total:"कुल भुगतान",bookAnother:"और सर्विस बुक करें",
+    myBookings:"मेरी बुकिंग",myProfile:"मेरी प्रोफाइल",notifications:"सूचनाएं",
+    logout:"लॉगआउट",switchWorker:"वर्कर मोड में जाएं",
+    myEarnings:"मेरी कमाई",myJobs:"उपलब्ध काम",
+    walletBal:"वॉलेट बैलेंस",transfer:"बैंक में ट्रांसफर करें",
+    accept:"स्वीकार करें",reject:"अस्वीकार करें",
+    topRated:"टॉप रेटेड",expert:"विशेषज्ञ",verified:"वेरिफाइड",
+    orLogin:"या इससे जारी रखें",google:"गूगल",
+    langSelect:"भाषा चुनें",
+  },
+  gu:{
+    appName:"Homigo",appTag:"વિશ્વસનીય હોમ સર્વિસ, ગમે ત્યારે",
+    welcome:"પાછા સ્વાગત છે!",welcomeSub:"ચાલુ રાખવા સાઇન ઇન કરો",
+    signup:"એકાઉન્ટ બનાવો",signupSub:"હજારો ખુશ ગ્રાહકો સાથે જોડાઓ",
+    phone:"ફોન નંબર",name:"પૂરું નામ",email:"ઇમેઇલ (વૈકલ્પિક)",
+    sendOtp:"OTP મોકલો",verifyOtp:"વેરિફાય કરો",
+    otpTitle:"ફોન વેરિફાય કરો",otpSub:"6-અંકનો કોડ મોકલ્યો",
+    noAccount:"એકાઉન્ટ નથી?",hasAccount:"પહેલેથી એકાઉન્ટ છે?",
+    signupLink:"સાઇન અપ",loginLink:"સાઇન ઇન",
+    resend:"OTP ફરી મોકલો",demoHint:"ડેમો: 1 2 3 4 5 6 નાખો",
+    customer:"ગ્રાહક",worker:"કારીગર",
+    bookServices:"હોમ સર્વિસ બુક કરો",earnMoney:"તમારી કૌશલ્યથી કમાઓ",
+    iAm:"હું છું",continueBtn:"ચાલુ રાખો",
+    home:"હોમ",bookings:"બુકિંગ",bazaar:"બજાર",alerts:"એલર્ટ",profile:"પ્રોફાઇલ",
+    search:"સર્વિસ શોધો...",emergency:"ઇમર્જન્સી સર્વિસ",emergencySub:"30 મિનિટમાં ગેરેન્ટીડ",
+    bookNow:"અત્યારે બુક કરો",allServices:"બધી સર્વિસ",available:"ઉપલબ્ધ",
+    chooseWorker:"પ્રોફેશનલ પસંદ કરો",allVerified:"બધા વર્કર વેરિફાઇડ",
+    confirmBook:"બુકિંગ કન્ફર્મ કરો",
+    liveTracking:"લાઇવ ટ્રેકિંગ",otpEntry:"OTP નાખો",
+    otpEntryTitle:"વર્કર એન્ટ્રી વેરિફાય",otpEntrySub:"વર્કરને અંદર આવવા OTP આપો",
+    serviceComplete:"સર્વિસ પૂરી થઈ!",rateExp:"તમારો અનુભવ રેટ કરો",
+    total:"કુલ ચૂકવણી",bookAnother:"બીજી સર્વિસ બુક કરો",
+    myBookings:"મારી બુકિંગ",myProfile:"મારી પ્રોફાઇલ",notifications:"સૂચનાઓ",
+    logout:"લૉગઆઉટ",switchWorker:"વર્કર મોડ",
+    myEarnings:"મારી કમાણી",myJobs:"ઉપલબ્ધ કામ",
+    walletBal:"વૉલેટ બેલેન્સ",transfer:"બેંકમાં ટ્રાન્સફર",
+    accept:"સ્વીકાર કરો",reject:"નકારો",
+    topRated:"ટોપ રેટેડ",expert:"નિષ્ણાત",verified:"વેરિફાઇડ",
+    orLogin:"અથવા આ સાથે ચાલુ રાખો",google:"ગૂગલ",
+    langSelect:"ભાષા પસંદ કરો",
+  }
+};
+
+/* COLORS — Ocean Blue & Cyan Palette */
+const C={
+  // Backgrounds — deep ocean layers
+  bg:"#020B18",    // deepest ocean
+  bg1:"#041422",   // dark ocean
+  bg2:"#071D30",   // card bg
+  bg3:"#0A2540",   // elevated card
+
+  // Primary — Ocean Blue to Cyan
+  primary:"#0094FF",
+  pLight:"#00D2FF",
+  pDark:"#0070CC",
+  pGrad:"linear-gradient(135deg,#0094FF 0%,#00D2FF 100%)",
+  pGradV:"linear-gradient(180deg,#0094FF 0%,#00D2FF 100%)",
+  pGradFull:"linear-gradient(-45deg,#0055AA,#0094FF,#00D2FF,#00F0FF)",
+  pGlow:"rgba(0,148,255,0.35)",
+  pGlowS:"rgba(0,210,255,0.2)",
+
+  // Accent — Electric Cyan (success, earnings)
+  cyan:"#00F0FF",
+  cyanD:"#00C4D4",
+  cyanGlow:"rgba(0,240,255,0.25)",
+
+  // Supporting
+  purple:"#7B5EFF",
+  gold:"#FFD000",
+  pink:"#FF5FA0",
+  teal:"#00E5B3",
+  green:"#00E87A",
+
+  // Text
+  t1:"#FFFFFF",
+  t2:"rgba(255,255,255,0.75)",
+  t3:"rgba(255,255,255,0.42)",
+  t4:"rgba(255,255,255,0.12)",
+
+  // Borders
+  b1:"rgba(0,180,255,0.12)",
+  b2:"rgba(0,210,255,0.22)",
+  b3:"rgba(255,255,255,0.08)",
+};
+
+const SERVICES=[
+  {id:1,e:"⚡",n:"Electrician",cat:"Repairs",p:299,t:"45 min",c:"#0094FF"},
+  {id:2,e:"🚿",n:"Plumber",cat:"Repairs",p:349,t:"60 min",c:C.blue},
+  {id:3,e:"🪵",n:"Carpenter",cat:"Repairs",p:399,t:"90 min",c:C.gold},
+  {id:4,e:"❄️",n:"AC Repair",cat:"Repairs",p:499,t:"60 min",c:C.teal},
+  {id:5,e:"🎨",n:"Painter",cat:"Repairs",p:799,t:"1 day",c:C.purple},
+  {id:6,e:"🧹",n:"Home Cleaning",cat:"Cleaning",p:599,t:"3 hrs",c:"#00E5B3"},
+  {id:7,e:"🪣",n:"Deep Clean",cat:"Cleaning",p:999,t:"5 hrs",c:C.teal},
+  {id:8,e:"🛋️",n:"Sofa Clean",cat:"Cleaning",p:449,t:"2 hrs",c:C.blue},
+  {id:9,e:"👨‍🍳",n:"Home Chef",cat:"Food",p:449,t:"2 hrs",c:"#00A8FF"},
+  {id:10,e:"🍱",n:"Tiffin Service",cat:"Food",p:149,t:"Daily",c:C.gold},
+  {id:11,e:"🍽️",n:"Party Catering",cat:"Food",p:2999,t:"4 hrs",c:C.pink},
+  {id:12,e:"💄",n:"Makeup Artist",cat:"Beauty",p:799,t:"2 hrs",c:C.pink},
+  {id:13,e:"🌿",n:"Mehndi Artist",cat:"Beauty",p:499,t:"1.5 hrs",c:"#00E5B3"},
+  {id:14,e:"✂️",n:"Home Salon",cat:"Beauty",p:399,t:"1 hr",c:C.purple},
+  {id:15,e:"👰",n:"Bridal Package",cat:"Beauty",p:2499,t:"4 hrs",c:C.gold},
+  {id:16,e:"📸",n:"Photographer",cat:"Events",p:1499,t:"3 hrs",c:C.blue},
+  {id:17,e:"🪔",n:"Pandit Booking",cat:"Events",p:599,t:"2 hrs",c:C.gold},
+  {id:18,e:"🎊",n:"Event Decorator",cat:"Events",p:1999,t:"4 hrs",c:"#0080FF"},
+  {id:19,e:"👶",n:"Babysitter",cat:"Care",p:299,t:"Flexible",c:C.blue},
+  {id:20,e:"👴",n:"Elderly Care",cat:"Care",p:399,t:"Flexible",c:C.teal},
+  {id:21,e:"🐾",n:"Pet Care",cat:"Care",p:249,t:"Flexible",c:C.gold},
+  {id:22,e:"📦",n:"Movers",cat:"Logistics",p:2499,t:"Half day",c:C.purple},
+  {id:23,e:"🚗",n:"Driver",cat:"Logistics",p:199,t:"Flexible",c:"#00B4FF"},
+  {id:24,e:"🌱",n:"Gardener",cat:"Garden",p:349,t:"2 hrs",c:"#00E87A"},
+  {id:25,e:"🧵",n:"Darzi/Stitching",cat:"Lifestyle",p:199,t:"1 hr",c:C.pink},
+  {id:26,e:"📚",n:"Home Tutor",cat:"Lifestyle",p:299,t:"Flexible",c:C.blue},
+  {id:27,e:"📄",n:"Document Help",cat:"Lifestyle",p:99,t:"30 min",c:C.teal},
+  {id:28,e:"👕",n:"Laundry",cat:"Logistics",p:99,t:"Same day",c:C.teal},
+];
+
+const CATS=["All","Repairs","Cleaning","Food","Beauty","Events","Care","Logistics","Garden","Lifestyle"];
+
+const WORKERS=[
+  {id:1,n:"Ramesh Kumar",role:"Electrician",rating:4.9,jobs:312,eta:8,e:"👨",tag:"topRated",c:C.gold},
+  {id:2,n:"Priya Sharma",role:"Makeup Artist",rating:4.9,jobs:189,eta:14,e:"👩",tag:"expert",c:C.pink},
+  {id:3,n:"Suresh Patel",role:"Plumber",rating:4.8,jobs:256,eta:11,e:"👨",tag:"verified",c:C.teal},
+  {id:4,n:"Kavita Joshi",role:"Home Chef",rating:5.0,jobs:143,eta:22,e:"👩",tag:"topRated",c:C.gold},
+  {id:5,n:"Arjun Singh",role:"Carpenter",rating:4.7,jobs:98,eta:19,e:"👨",tag:"verified",c:C.cyan},
+];
+
+/* UI helpers */
+const Btn=({children,onClick,style={},variant="primary",small})=>{
+  const base={border:"none",borderRadius:small?10:14,padding:small?"8px 16px":"14px 20px",fontSize:small?12:14,fontWeight:700,cursor:"pointer",width:"100%",transition:"all 0.15s",letterSpacing:"0.2px"};
+  const styles={
+    primary:{...base,background:C.pGrad,color:"#fff",boxShadow:`0 8px 28px ${C.pGlow}`},
+    outline:{...base,background:"transparent",color:C.pLight,border:`1.5px solid rgba(0,148,255,0.35)`,boxShadow:"none"},
+    ghost:{...base,background:C.bg3,color:C.t2,border:`1px solid ${C.b1}`,boxShadow:"none"},
+    lime:{...base,background:`linear-gradient(135deg,${C.cyan},${C.cyanD})`,color:"#000",boxShadow:`0 6px 20px ${C.cyanGlow}`},
+    danger:{...base,background:"transparent",color:"#FF5555",border:"1.5px solid rgba(255,85,85,0.3)",boxShadow:"none"},
+  };
+  return <button onClick={onClick} style={{...styles[variant],...style}}>{children}</button>;
+};
+
+const Card=({children,style={},onClick,glow})=>(
+  <div onClick={onClick} style={{background:C.bg2,border:`1px solid ${C.b1}`,boxShadow:"0 2px 12px rgba(0,0,0,0.3)",borderRadius:18,...(glow?{boxShadow:`0 0 24px ${C.pGlow}`}:{}),transition:"all 0.15s",cursor:onClick?"pointer":"default",...style}}>
+    {children}
+  </div>
+);
+
+const Tag=({children,color})=>(
+  <span style={{background:color+"20",color,border:`1px solid ${color}30`,borderRadius:8,padding:"3px 9px",fontSize:11,fontWeight:700,display:"inline-block"}}>
+    {children}
+  </span>
+);
+
+const Input=({icon,value,onChange,placeholder,type="text",style={}})=>(
+  <div style={{position:"relative"}}>
+    {icon&&<span style={{position:"absolute",left:16,top:"50%",transform:"translateY(-50%)",fontSize:16,opacity:0.5}}>{icon}</span>}
+    <input value={value} onChange={onChange} placeholder={placeholder} inputMode={type}
+      style={{width:"100%",background:C.bg3,border:`1.5px solid ${value?C.primary:C.b2}`,borderRadius:13,padding:icon?"13px 16px 13px 46px":"13px 16px",color:C.t1,fontSize:14,boxSizing:"border-box",transition:"all 0.2s",boxShadow:value?`0 0 12px ${C.pGlow}`:"none",...style}}
+    />
+  </div>
+);
+
+const BackBtn=({onClick})=>(
+  <button onClick={onClick} style={{width:38,height:38,borderRadius:12,background:C.bg3,border:`1px solid ${C.b2}`,color:C.t2,fontSize:18,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>←</button>
+);
+
+/* LANGUAGE PICKER */
+function LangPicker({lang,setLang,t}){
+  const [open,setOpen]=useState(false);
+  const langs=[{k:"en",flag:"🇬🇧",n:"English"},{k:"hi",flag:"🇮🇳",n:"हिंदी"},{k:"gu",flag:"🇮🇳",n:"ગુજરાતી"}];
+  const cur=langs.find(l=>l.k===lang);
+  return(
+    <div style={{position:"relative"}}>
+      <button onClick={()=>setOpen(o=>!o)} style={{background:C.bg3,border:`1px solid ${C.b2}`,borderRadius:10,padding:"7px 12px",color:C.t2,fontSize:12,cursor:"pointer",display:"flex",alignItems:"center",gap:6,fontWeight:700,fontFamily:"Inter,sans-serif"}}>
+        <span>{cur.flag}</span><span>{cur.n}</span><span style={{fontSize:10,opacity:0.5}}>▼</span>
+      </button>
+      {open&&(
+        <div style={{position:"absolute",top:44,right:0,background:C.bg2,border:`1px solid ${C.b2}`,borderRadius:14,overflow:"hidden",zIndex:100,minWidth:140,boxShadow:"0 8px 32px rgba(0,0,0,0.5)"}}>
+          {langs.map(l=>(
+            <div key={l.k} onClick={()=>{setLang(l.k);setOpen(false);}} style={{padding:"12px 16px",cursor:"pointer",display:"flex",alignItems:"center",gap:10,background:lang===l.k?C.bg3:"transparent",borderBottom:`1px solid ${C.b1}`,fontSize:13,fontWeight:600,color:lang===l.k?C.primary:C.t2}}>
+              <span style={{fontSize:18}}>{l.flag}</span>{l.n}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* AUTH FLOW */
+function AuthFlow({onDone,lang,setLang}){
+  const t=T[lang];
+  const [screen,setScreen]=useState("welcome");
+  const [userType,setUserType]=useState("customer");
+  const [phone,setPhone]=useState("");
+  const [name,setName]=useState("");
+  const [email,setEmail]=useState("");
+  const [otp,setOtp]=useState(["","","","","",""]);
+  const [loading,setLoading]=useState(false);
+
+  const sendOtp=()=>{
+    if(phone.replace(/\D/g,"").length<10){alert("Please enter a valid 10-digit phone number");return;}
+    setLoading(true);
+    setTimeout(()=>{setLoading(false);setScreen("otp");},1000);
+  };
+
+  const verify=()=>{
+    if(otp.join("")==="123456"){
+      setLoading(true);
+      setTimeout(()=>{
+        setLoading(false);
+        const u={name:name||"User",phone,email,type:userType};
+        try{localStorage.setItem("hg_user",JSON.stringify(u));}catch(e){}
+        onDone(userType,u);
+      },900);
+    } else alert(t.demoHint);
+  };
+
+  if(screen==="welcome") return(
+    <div style={{minHeight:"100vh",display:"flex",flexDirection:"column"}}>
+      {/* Hero */}
+      <div style={{background:`linear-gradient(160deg,#0055AA 0%,#0094FF 50%,#00D2FF 100%)`,padding:"56px 28px 44px",position:"relative",overflow:"hidden"}}>
+        {/* Animated blobs */}
+        <div className="blob" style={{position:"absolute",top:-50,right:-50,width:220,height:220,borderRadius:"60% 40% 70% 30% / 50% 60% 40% 50%",background:"rgba(255,255,255,0.07)",pointerEvents:"none"}}/>
+        <div className="blob" style={{position:"absolute",bottom:-70,left:-40,width:200,height:200,borderRadius:"40% 60% 30% 70% / 60% 40% 60% 40%",background:"rgba(0,240,255,0.08)",pointerEvents:"none",animationDelay:"2s"}}/>
+        {/* Rotating ring */}
+        <div style={{position:"absolute",top:20,right:20,width:80,height:80,borderRadius:"50%",border:"1px dashed rgba(255,255,255,0.2)",animation:"rotateSlow 10s linear infinite",pointerEvents:"none"}}/>
+        <div style={{display:"flex",justifyContent:"flex-end",marginBottom:32}}>
+          <LangPicker lang={lang} setLang={setLang} t={t}/>
+        </div>
+        <div className="float" style={{fontSize:60,marginBottom:16}}>🏠</div>
+        <div style={{fontSize:42,fontWeight:900,color:"#fff",letterSpacing:-1,marginBottom:6}}>Homigo</div>
+        <div style={{fontSize:14,color:"rgba(255,255,255,0.8)",lineHeight:1.7}}>{t.appTag}</div>
+      </div>
+
+      {/* Bottom */}
+      <div style={{flex:1,padding:"32px 24px 40px",display:"flex",flexDirection:"column",gap:0}}>
+        {/* User type */}
+        <div style={{fontSize:13,fontWeight:600,color:C.t3,marginBottom:10,letterSpacing:0.5}}>{t.iAm}</div>
+        <div style={{display:"flex",gap:10,marginBottom:28}}>
+          {[["customer","🛒",t.customer,t.bookServices],["worker","💼",t.worker,t.earnMoney]].map(([ty,e,lbl,sub])=>(
+            <div key={ty} onClick={()=>setUserType(ty)} className="su" style={{flex:1,borderRadius:16,padding:"16px 12px",textAlign:"center",cursor:"pointer",background:userType===ty?C.bg3:C.bg2,border:`1.5px solid ${userType===ty?C.primary:C.b1}`,transition:"all 0.2s",boxShadow:userType===ty?`0 0 20px ${C.pGlow}`:"none"}}>
+              <div style={{fontSize:28,marginBottom:8}}>{e}</div>
+              <div style={{fontSize:13,fontWeight:800,color:userType===ty?C.t1:C.t2,marginBottom:3}}>{lbl}</div>
+              <div style={{fontSize:11,color:C.t3,lineHeight:1.4}}>{sub}</div>
+            </div>
+          ))}
+        </div>
+        <Btn onClick={()=>setScreen("login")} style={{marginBottom:12,position:"relative",overflow:"hidden"}}>{t.continueBtn} →</Btn>
+        <Btn onClick={()=>setScreen("signup")} variant="ghost">{t.signup}</Btn>
+
+        {/* Wave animation bars */}
+        <div style={{display:"flex",justifyContent:"center",gap:4,margin:"16px 0 8px"}}>
+          {[1,2,3,4,5,6,7].map((b,i)=>(
+            <div key={b} style={{width:3,background:C.pGrad,borderRadius:4,animation:`waveScale ${0.6+i*0.1}s ease-in-out infinite`,animationDelay:`${i*0.08}s`,height:18}}/>
+          ))}
+        </div>
+        <div style={{fontSize:11,color:C.t3,textAlign:"center",marginTop:8,lineHeight:1.7}}>
+          By continuing, you agree to Homigo's Terms of Service & Privacy Policy.
+        </div>
+      </div>
+    </div>
+  );
+
+  if(screen==="login") return(
+    <div style={{minHeight:"100vh",display:"flex",flexDirection:"column"}}>
+      <div style={{background:C.bg1,padding:"20px",display:"flex",alignItems:"center",justifyContent:"space-between",borderBottom:`1px solid ${C.b1}`}}>
+        <div style={{display:"flex",alignItems:"center",gap:12}}>
+          <BackBtn onClick={()=>setScreen("welcome")}/>
+          <div style={{fontSize:18,fontWeight:800,color:C.t1}}>Sign In</div>
+        </div>
+        <LangPicker lang={lang} setLang={setLang} t={t}/>
+      </div>
+
+      <div style={{flex:1,padding:"32px 24px"}}>
+        <div style={{fontSize:28,fontWeight:900,color:C.t1,marginBottom:6}} className="su">{t.welcome}</div>
+        <div style={{fontSize:14,color:C.t3,marginBottom:32}} className="su1">{t.welcomeSub}</div>
+
+        <div style={{fontSize:12,fontWeight:600,color:C.t3,marginBottom:8,letterSpacing:0.5}}>{t.phone.toUpperCase()}</div>
+        <div style={{display:"flex",gap:10,marginBottom:24}}>
+          <div style={{background:C.bg3,border:`1.5px solid ${C.b2}`,borderRadius:13,padding:"13px 14px",color:C.t1,fontSize:14,fontWeight:700,whiteSpace:"nowrap",display:"flex",alignItems:"center",gap:6}}>🇮🇳 +91</div>
+          <Input value={phone} onChange={e=>setPhone(e.target.value.replace(/\D/g,"").slice(0,10))} placeholder="98765 43210" type="numeric"/>
+        </div>
+        <Btn onClick={sendOtp} style={{marginBottom:20,opacity:loading?0.7:1}}>{loading?"Sending OTP...":t.sendOtp}</Btn>
+
+        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:20}}>
+          <div style={{flex:1,height:1,background:C.b1}}/><span style={{fontSize:12,color:C.t3,fontWeight:600}}>{t.orLogin}</span><div style={{flex:1,height:1,background:C.b1}}/>
+        </div>
+        <div style={{display:"flex",gap:10,marginBottom:28}}>
+          {[["🔵",t.google],["⚫","Apple"]].map(([ico,lbl])=>(
+            <button key={lbl} onClick={()=>onDone(userType,{name:"Demo User",phone:"9876543210",email:"",type:userType})} style={{flex:1,background:C.bg3,border:`1px solid ${C.b2}`,borderRadius:12,padding:"12px",color:C.t2,fontSize:13,cursor:"pointer",fontWeight:700,fontFamily:"Inter,sans-serif",display:"flex",alignItems:"center",justifyContent:"center",gap:6}}>
+              <span style={{fontSize:18}}>{ico}</span>{lbl}
+            </button>
+          ))}
+        </div>
+        <div style={{textAlign:"center"}}>
+          <span style={{fontSize:13,color:C.t3}}>{t.noAccount} </span>
+          <span style={{fontSize:13,color:C.primary,fontWeight:700,cursor:"pointer"}} onClick={()=>setScreen("signup")}>{t.signupLink}</span>
+        </div>
+      </div>
+    </div>
+  );
+
+  if(screen==="signup") return(
+    <div style={{minHeight:"100vh",display:"flex",flexDirection:"column"}}>
+      <div style={{background:C.bg1,padding:"20px",display:"flex",alignItems:"center",justifyContent:"space-between",borderBottom:`1px solid ${C.b1}`}}>
+        <div style={{display:"flex",alignItems:"center",gap:12}}>
+          <BackBtn onClick={()=>setScreen("welcome")}/>
+          <div style={{fontSize:18,fontWeight:800,color:C.t1}}>{t.signup}</div>
+        </div>
+        <LangPicker lang={lang} setLang={setLang} t={t}/>
+      </div>
+
+      <div style={{flex:1,padding:"32px 24px"}}>
+        <div style={{fontSize:28,fontWeight:900,color:C.t1,marginBottom:6}} className="su">Create Account 🚀</div>
+        <div style={{fontSize:14,color:C.t3,marginBottom:28}} className="su1">{t.signupSub}</div>
+
+        {[
+          {label:t.name,ph:"Your full name",v:name,set:setName,ico:"👤",tp:"text"},
+          {label:t.phone,ph:"98765 43210",v:phone,set:(val)=>setPhone(val.replace(/\D/g,"").slice(0,10)),ico:"📱",tp:"numeric"},
+          {label:t.email,ph:"you@email.com",v:email,set:setEmail,ico:"✉️",tp:"email"},
+        ].map(({label,ph,v,set,ico,tp})=>(
+          <div key={label} style={{marginBottom:16}}>
+            <div style={{fontSize:12,fontWeight:600,color:C.t3,marginBottom:8,letterSpacing:0.5}}>{label.toUpperCase()}</div>
+            <Input icon={ico} value={v} onChange={e=>set(e.target.value)} placeholder={ph} type={tp}/>
+          </div>
+        ))}
+
+        <Btn onClick={()=>{if(!name||phone.length<10){alert("Name and phone are required");return;}setLoading(true);setTimeout(()=>{setLoading(false);setScreen("otp");},900);}} style={{marginTop:8,opacity:loading?0.7:1}}>
+          {loading?"Creating account...":t.sendOtp+" & "+t.signup}
+        </Btn>
+        <div style={{textAlign:"center",marginTop:16}}>
+          <span style={{fontSize:13,color:C.t3}}>{t.hasAccount} </span>
+          <span style={{fontSize:13,color:C.primary,fontWeight:700,cursor:"pointer"}} onClick={()=>setScreen("login")}>{t.loginLink}</span>
+        </div>
+      </div>
+    </div>
+  );
+
+  if(screen==="otp") return(
+    <div style={{minHeight:"100vh",display:"flex",flexDirection:"column"}}>
+      <div style={{background:C.bg1,padding:"20px",display:"flex",alignItems:"center",gap:12,borderBottom:`1px solid ${C.b1}`}}>
+        <BackBtn onClick={()=>setScreen("login")}/>
+        <div style={{fontSize:18,fontWeight:800,color:C.t1}}>{t.otpTitle}</div>
+      </div>
+
+      <div style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"32px 24px",position:"relative"}}>
+        <div style={{position:"absolute",top:"15%",left:"50%",transform:"translateX(-50%)",width:240,height:240,borderRadius:"50%",background:`radial-gradient(circle,${C.pGlow} 0%,transparent 70%)`,pointerEvents:"none"}}/>
+        <div className="float" style={{width:84,height:84,borderRadius:24,background:C.pGrad,display:"flex",alignItems:"center",justifyContent:"center",fontSize:42,marginBottom:22,boxShadow:`0 16px 40px ${C.pGlow}`,position:"relative",zIndex:1}}>📱</div>
+        <div style={{fontSize:26,fontWeight:900,color:C.t1,textAlign:"center",marginBottom:8,zIndex:1,position:"relative"}}>{t.otpTitle}</div>
+        <div style={{fontSize:14,color:C.t3,textAlign:"center",marginBottom:6,zIndex:1,position:"relative"}}>{t.otpSub}<br/><strong style={{color:C.t1}}>+91 {phone}</strong></div>
+        <div style={{background:C.primary+"15",border:`1px solid ${C.primary}25`,borderRadius:10,padding:"6px 16px",marginBottom:28,zIndex:1,position:"relative"}}>
+          <span style={{fontSize:12,fontWeight:700,color:C.pLight}}>{t.demoHint}</span>
+        </div>
+        <div style={{display:"flex",gap:8,marginBottom:28,zIndex:1,position:"relative"}}>
+          {otp.map((d,i)=>(
+            <input key={i} id={`o${i}`} value={d} maxLength={1} inputMode="numeric"
+              onChange={e=>{const v=e.target.value.replace(/\D/g,"");const n=[...otp];n[i]=v;setOtp(n);if(v&&i<5)document.getElementById(`o${i+1}`)?.focus();}}
+              onKeyDown={e=>{if(e.key==="Backspace"&&!d&&i>0)document.getElementById(`o${i-1}`)?.focus();}}
+              style={{width:46,height:56,textAlign:"center",fontSize:22,fontWeight:900,background:d?C.bg3:C.bg2,border:`2px solid ${d?C.primary:C.b2}`,borderRadius:13,color:C.t1,fontFamily:"Inter,sans-serif",boxShadow:d?`0 0 12px ${C.pGlow}`:"none",transition:"all 0.2s"}}
+            />
+          ))}
+        </div>
+        <div style={{width:"100%",zIndex:1,position:"relative"}}>
+          <Btn onClick={verify} style={{opacity:loading?0.7:1}}>{loading?"Verifying...":t.verifyOtp}</Btn>
+        </div>
+        <div style={{marginTop:16,fontSize:13,color:C.t3,zIndex:1,position:"relative"}}>
+          {t.resend}? <span style={{color:C.primary,fontWeight:700,cursor:"pointer"}} onClick={()=>setOtp(["","","","","",""])}>{t.resend}</span>
+        </div>
+      </div>
+    </div>
+  );
+  return null;
+}
+
+/* WORKER APP */
+function WorkerApp({t,onExit,lang,setLang}){
+  const [tab,setTab]=useState("jobs");
+  const [accepted,setAccepted]=useState([]);
+  const jobs=[
+    {id:1,cust:"Anita Gupta",svc:"Electrician",addr:"B-24, Navrangpura, Ahmedabad",time:"2:30 PM",price:299,isNew:true},
+    {id:2,cust:"Mehul Shah",svc:"Wiring Work",addr:"C-12, Satellite, Ahmedabad",time:"4:00 PM",price:450,isNew:true},
+    {id:3,cust:"Pooja Verma",svc:"AC Repair",addr:"A-5, Prahlad Nagar",time:"6:00 PM",price:499,isNew:false},
+  ];
+  return(
+    <div style={{minHeight:"100vh",background:C.bg,paddingBottom:75}}>
+      {/* Header */}
+      <div style={{background:`linear-gradient(180deg,${C.bg1},${C.bg})`,padding:"18px 20px",display:"flex",justifyContent:"space-between",alignItems:"center",borderBottom:`1px solid ${C.b1}`,position:"sticky",top:0,zIndex:20,boxShadow:`0 4px 20px rgba(0,0,0,0.3)`}}>
+        <div>
+          <div style={{fontSize:22,fontWeight:900,color:C.t1}}>Homigo <span style={{fontSize:13,fontWeight:700,color:C.lime,background:C.cyan+"18",padding:"2px 8px",borderRadius:6,letterSpacing:0.5}}>WORKER</span></div>
+          <div style={{fontSize:11,color:C.t3,marginTop:1}}>Welcome, Ramesh 👋</div>
+        </div>
+        <div style={{display:"flex",gap:8,alignItems:"center"}}>
+          <LangPicker lang={lang} setLang={setLang} t={t}/>
+          <button onClick={onExit} style={{background:C.bg3,border:`1px solid ${C.b2}`,color:C.t3,borderRadius:10,padding:"7px 12px",fontSize:12,cursor:"pointer",fontFamily:"Inter,sans-serif"}}>Exit</button>
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div style={{display:"flex",gap:10,padding:"16px 16px 0"}}>
+        {[["₹2,340","Today",C.lime],["5",t.myJobs,C.blue],["4.8★","Rating",C.gold]].map(([v,l,col])=>(
+          <div key={l} style={{flex:1,background:C.bg2,border:`1px solid ${col}22`,borderRadius:14,padding:"12px 8px",textAlign:"center"}}>
+            <div style={{fontSize:18,fontWeight:900,color:col}}>{v}</div>
+            <div style={{fontSize:10,color:C.t3,marginTop:2,fontWeight:600}}>{l}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Tabs */}
+      <div style={{display:"flex",margin:"14px 16px 0",background:C.bg2,borderRadius:13,padding:4,border:`1px solid ${C.b1}`}}>
+        {[["jobs",`📋 ${t.myJobs}`],["earnings",`💰 ${t.myEarnings}`],["profile",`👤 ${t.profile}`]].map(([k,l])=>(
+          <div key={k} onClick={()=>setTab(k)} style={{flex:1,textAlign:"center",padding:"10px 4px",borderRadius:10,fontSize:12,fontWeight:800,cursor:"pointer",background:tab===k?C.pGrad:"transparent",color:tab===k?"#fff":C.t3,transition:"all 0.2s",boxShadow:tab===k?`0 4px 18px ${C.pGlow},inset 0 1px 0 rgba(255,255,255,0.15)`:"none"}}>
+            {l}
+          </div>
+        ))}
+      </div>
+
+      <div style={{padding:"16px"}}>
+        {tab==="jobs"&&jobs.map(j=>{
+          const done=accepted.includes(j.id)||!j.isNew;
+          return(
+            <Card key={j.id} style={{padding:16,marginBottom:12,borderLeft:`2.5px solid ${done?C.lime:C.primary}`}}>
+              <div style={{display:"flex",justifyContent:"space-between",gap:10}}>
+                <div style={{flex:1}}>
+                  <div style={{fontSize:15,fontWeight:800,color:C.t1,marginBottom:3}}>{j.cust}</div>
+                  <div style={{fontSize:12,color:C.t3}}>{j.svc}</div>
+                  <div style={{fontSize:12,color:C.t3,marginTop:6}}>📍 {j.addr}</div>
+                  <div style={{fontSize:12,color:C.t3,marginTop:2}}>🕐 {j.time}</div>
+                </div>
+                <div style={{textAlign:"right"}}>
+                  <div style={{fontSize:20,fontWeight:900,color:C.cyan}}>₹{j.price}</div>
+                  <Tag color={done?C.lime:C.primary}>{done?"Done ✓":"New ●"}</Tag>
+                </div>
+              </div>
+              {j.isNew&&!done&&(
+                <div style={{display:"flex",gap:8,marginTop:12}}>
+                  <Btn small onClick={()=>setAccepted(p=>[...p,j.id])} style={{flex:1}}>{t.accept}</Btn>
+                  <Btn small variant="ghost" style={{flex:1}}>{t.reject}</Btn>
+                </div>
+              )}
+              {accepted.includes(j.id)&&<div style={{marginTop:10,color:C.lime,fontSize:13,fontWeight:700}}>🗺️ Navigate to customer →</div>}
+            </Card>
+          );
+        })}
+
+        {tab==="earnings"&&(
+          <>
+            <Card glow style={{padding:22,textAlign:"center",marginBottom:16}}>
+              <div style={{fontSize:12,color:C.t3,fontWeight:600,letterSpacing:1,textTransform:"uppercase",marginBottom:8}}>{t.walletBal}</div>
+              <div style={{fontSize:46,fontWeight:900,color:C.lime,marginBottom:16}}>₹12,450</div>
+              <Btn variant="lime">{t.transfer} 💳</Btn>
+            </Card>
+            {[["Mon","₹1,200",4],["Tue","₹890",3],["Wed","₹1,540",5],["Thu","₹340",1],["Today","₹2,340",5]].map(([d,a,j])=>(
+              <Card key={d} style={{padding:"12px 16px",marginBottom:8,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                <div style={{fontSize:14,fontWeight:700,color:C.t2,width:54}}>{d}</div>
+                <div style={{fontSize:12,color:C.t3}}>{j} jobs</div>
+                <div style={{fontSize:17,fontWeight:900,color:C.cyan}}>{a}</div>
+              </Card>
+            ))}
+          </>
+        )}
+
+        {tab==="profile"&&(
+          <Card style={{padding:22,textAlign:"center"}}>
+            <div style={{width:76,height:76,borderRadius:"50%",background:C.pGrad,display:"flex",alignItems:"center",justifyContent:"center",fontSize:36,margin:"0 auto 12px",boxShadow:`0 0 28px ${C.pGlow}`}}>👨</div>
+            <div style={{fontSize:21,fontWeight:900,color:C.t1}}>Ramesh Kumar</div>
+            <div style={{fontSize:13,color:C.t3,marginTop:4}}>⚡ Electrician · Ahmedabad</div>
+            <div style={{display:"flex",justifyContent:"center",gap:8,marginTop:12,flexWrap:"wrap"}}>
+              <Tag color={C.cyan}>{t.verified} ✅</Tag>
+              <Tag color={C.gold}>★ 4.8</Tag>
+              <Tag color={C.blue}>312 Jobs</Tag>
+            </div>
+          </Card>
+        )}
+      </div>
+
+      {/* Nav */}
+      <div style={{position:"fixed",bottom:0,left:"50%",transform:"translateX(-50%)",width:"100%",maxWidth:430,background:"rgba(2,11,24,0.97)",backdropFilter:"blur(20px)",borderTop:`1px solid ${C.b1}`,display:"flex",zIndex:30}}>
+        {[["jobs","📋",t.myJobs],["earnings","💰",t.myEarnings],["profile","👤",t.profile]].map(it=>(
+          <div key={it[0]} onClick={()=>setTab(it[0])} style={{flex:1,padding:"10px 0 8px",textAlign:"center",cursor:"pointer",color:tab===it[0]?C.primary:C.t3,position:"relative"}}>
+            {tab===it[0]&&<div style={{position:"absolute",top:0,left:"15%",right:"15%",height:2,background:C.pGrad,borderRadius:"0 0 6px 6px",boxShadow:`0 0 10px ${C.pGlow}`,animation:"navGlow 2s ease-in-out infinite"}}/>}
+            <div style={{fontSize:20}}>{it[1]}</div>
+            <div style={{fontSize:10,fontWeight:700,marginTop:1}}>{it[2]}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* CUSTOMER APP */
+function CustomerApp({t,userData,onLogout,onSwitchWorker,lang,setLang}){
+  const [screen,setScreen]=useState("home");
+  const [cat,setCat]=useState("All");
+  const [selSvc,setSelSvc]=useState(null);
+  const [selW,setSelW]=useState(null);
+  const [step,setStep]=useState(0);
+  const [otp,setOtp]=useState(["","","",""]);
+  const [otpOk,setOtpOk]=useState(false);
+  const [eta,setEta]=useState(10);
+  const [ping,setPing]=useState(false);
+  const [search,setSearch]=useState("");
+  const [stars,setStars]=useState(0);
+
+  useEffect(()=>{
+    if(step===2){const ti=setInterval(()=>{setEta(p=>p>1?p-1:1);setPing(p=>!p);},2500);return()=>clearInterval(ti);}
+  },[step]);
+
+  const reset=()=>{setStep(0);setSelSvc(null);setSelW(null);setOtp(["","","",""]);setOtpOk(false);setEta(10);setScreen("home");setStars(0);};
+  const filtered=SERVICES.filter(s=>(cat==="All"||s.cat===cat)&&s.n.toLowerCase().includes(search.toLowerCase()));
+
+  const verifyWorkerOtp=()=>{
+    if(otp.join("")==="1234"){setOtpOk(true);setTimeout(()=>setStep(4),1100);}
+    else alert("Wrong OTP! Use 1 2 3 4 for demo");
+  };
+
+  /* Booking flow */
+  if(step>0&&selSvc) return(
+    <div style={{minHeight:"100vh",background:C.bg,color:C.t1}}>
+
+      {step===1&&(
+        <div style={{paddingBottom:30}}>
+          <div style={{background:`linear-gradient(160deg,#003D99,#0094FF,#00D2FF)`,padding:"24px 20px 32px",position:"relative",overflow:"hidden"}}>
+            <div style={{position:"absolute",right:-16,bottom:-16,fontSize:90,opacity:0.1}}>{selSvc.e}</div>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}>
+              <div style={{display:"flex",alignItems:"center",gap:10}}>
+                <button onClick={reset} style={{width:34,height:34,borderRadius:10,background:"rgba(0,0,0,0.25)",border:"none",color:"#fff",fontSize:16,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>←</button>
+                <Tag color="rgba(255,255,255,0.6)">Booking</Tag>
+              </div>
+              <button onClick={reset} style={{background:"rgba(0,0,0,0.2)",border:"none",color:"rgba(255,255,255,0.7)",borderRadius:10,padding:"6px 14px",fontSize:12,cursor:"pointer",fontFamily:"Inter,sans-serif"}}>✕ Cancel</button>
+            </div>
+            <div style={{fontSize:48}}>{selSvc.e}</div>
+            <div style={{fontSize:26,fontWeight:900,color:"#fff",marginTop:8,marginBottom:4}}>{selSvc.n}</div>
+            <div style={{fontSize:13,color:"rgba(255,255,255,0.7)"}}>Starting ₹{selSvc.p} · {selSvc.t}</div>
+          </div>
+          <div style={{padding:"20px 16px"}}>
+            <div style={{fontSize:17,fontWeight:800,color:C.t1,marginBottom:4}}>{t.chooseWorker}</div>
+            <div style={{fontSize:13,color:C.t3,marginBottom:18}}>✅ {t.allVerified}</div>
+            {WORKERS.map(w=>(
+              <Card key={w.id} onClick={()=>setSelW(w)} glow={selW?.id===w.id} style={{padding:16,marginBottom:12,border:selW?.id===w.id?`1.5px solid ${C.primary}`:`1px solid ${C.b1}`}}>
+                <div style={{display:"flex",gap:12,alignItems:"center"}}>
+                  <div style={{position:"relative"}}>
+                    <div style={{width:56,height:56,borderRadius:"50%",background:C.bg3,display:"flex",alignItems:"center",justifyContent:"center",fontSize:28,border:`2px solid ${selW?.id===w.id?C.primary:C.b2}`}}>{w.e}</div>
+                    <div style={{position:"absolute",bottom:0,right:0,width:18,height:18,borderRadius:"50%",background:C.lime,display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,border:`2px solid ${C.bg}`}}>✓</div>
+                  </div>
+                  <div style={{flex:1}}>
+                    <div style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap",marginBottom:3}}>
+                      <span style={{fontSize:15,fontWeight:800,color:C.t1}}>{w.n}</span>
+                      <Tag color={w.c}>{t[w.tag]}</Tag>
+                    </div>
+                    <div style={{fontSize:12,color:C.t3,marginBottom:5}}>{w.role}</div>
+                    <div style={{display:"flex",gap:12}}>
+                      <span style={{fontSize:12,color:C.gold,fontWeight:700}}>★ {w.rating}</span>
+                      <span style={{fontSize:12,color:C.t3}}>{w.jobs} jobs</span>
+                      <span style={{fontSize:12,color:C.pLight}}>🛵 {w.eta} min</span>
+                    </div>
+                  </div>
+                  <div style={{fontSize:17,fontWeight:900,color:C.cyan}}>₹{selSvc.p}</div>
+                </div>
+              </Card>
+            ))}
+            {selW&&<Btn onClick={()=>setStep(2)} style={{position:"sticky",bottom:16}}>{t.confirmBook} — {selW.n} →</Btn>}
+          </div>
+        </div>
+      )}
+
+      {step===2&&(
+        <div style={{paddingBottom:30}}>
+          <div style={{background:C.bg1,padding:"18px 20px",display:"flex",justifyContent:"space-between",alignItems:"center",borderBottom:`1px solid ${C.b1}`,position:"sticky",top:0,zIndex:10}}>
+            <div style={{display:"flex",alignItems:"center",gap:10}}>
+              <BackBtn onClick={()=>setStep(1)}/>
+              <div style={{fontSize:17,fontWeight:800,color:C.t1}}>📍 {t.liveTracking}</div>
+            </div>
+            <div style={{display:"flex",alignItems:"center",gap:5,background:"rgba(0,240,255,0.12)",borderRadius:8,padding:"5px 12px",border:"1px solid rgba(0,240,255,0.3)",boxShadow:"0 0 12px rgba(0,240,255,0.15)"}}>
+              <div style={{width:7,height:7,borderRadius:"50%",background:C.lime,animation:"ping 1.5s infinite"}}/>
+              <span style={{fontSize:11,fontWeight:800,color:"#00F0FF"}}>LIVE</span>
+            </div>
+          </div>
+          <div style={{padding:16}}>
+            {/* Map */}
+            <div style={{borderRadius:18,overflow:"hidden",height:210,position:"relative",marginBottom:16,background:C.bg2,border:`1px solid ${C.b1}`,boxShadow:"0 2px 12px rgba(0,0,0,0.3)"}}>
+              <svg style={{position:"absolute",inset:0,width:"100%",height:"100%",opacity:0.12}}>
+                {[35,70,105,140,175].map(y=><line key={y} x1="0" y1={y} x2="430" y2={y} stroke={C.blue} strokeWidth="1"/>)}
+                {[60,130,200,270,340].map(x=><line key={x} x1={x} y1="0" x2={x} y2="210" stroke={C.blue} strokeWidth="1"/>)}
+              </svg>
+              <svg style={{position:"absolute",inset:0,width:"100%",height:"100%"}}>
+                <rect x="0" y="93" width="430" height="24" fill={C.bg3} opacity="0.9"/>
+                <rect x="177" y="0" width="24" height="210" fill={C.bg3} opacity="0.9"/>
+                <path d="M 110 78 C 140 78 160 105 189 105 C 240 105 255 145 305 150" stroke={C.primary} strokeWidth="2.5" fill="none" strokeDasharray="8,5" opacity="0.85"/>
+              </svg>
+              <div style={{position:"absolute",top:"28%",left:"21%",width:36,height:36,borderRadius:"50%",background:C.pGrad,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,zIndex:3,boxShadow:ping?`0 0 0 14px ${C.pGlow}`:`0 0 0 5px ${C.pGlow}`,transition:"box-shadow 0.6s"}}>🛵</div>
+              <div style={{position:"absolute",top:"58%",right:"22%",fontSize:26,zIndex:3}}>🏠</div>
+              <div style={{position:"absolute",top:10,right:10,background:"rgba(10,10,15,0.85)",backdropFilter:"blur(10px)",borderRadius:12,padding:"9px 14px",border:`1px solid ${C.b2}`,zIndex:4}}>
+                <div style={{fontSize:28,fontWeight:900,color:C.primary,lineHeight:1}}>{eta}</div>
+                <div style={{fontSize:9,fontWeight:700,color:C.t3}}>MIN AWAY</div>
+              </div>
+              <div style={{position:"absolute",bottom:10,left:10,background:"rgba(10,10,15,0.8)",borderRadius:10,padding:"5px 12px",border:`1px solid ${C.b1}`,zIndex:4}}>
+                <div style={{fontSize:11,fontWeight:700,color:C.t2}}>🛵 {selW?.n} en route</div>
+              </div>
+            </div>
+            {/* Worker card */}
+            <Card style={{padding:16,marginBottom:14,display:"flex",gap:12,alignItems:"center"}}>
+              <div style={{width:52,height:52,borderRadius:"50%",background:C.pGrad,display:"flex",alignItems:"center",justifyContent:"center",fontSize:26,boxShadow:`0 0 18px ${C.pGlow}`}}>{selW?.e}</div>
+              <div style={{flex:1}}>
+                <div style={{fontSize:15,fontWeight:800,color:C.t1}}>{selW?.n}</div>
+                <div style={{fontSize:12,color:C.t3,marginTop:2}}>{selSvc?.n}</div>
+                <span style={{fontSize:12,color:C.gold,fontWeight:700}}>★ {selW?.rating}</span>
+              </div>
+              <div style={{textAlign:"right"}}>
+                <div style={{fontSize:20,fontWeight:900,color:C.cyan}}>₹{selSvc?.p}</div>
+                <div style={{fontSize:10,color:C.t3}}>Fixed price</div>
+              </div>
+            </Card>
+            {/* Steps */}
+            <Card style={{padding:16,marginBottom:14}}>
+              {[["✅","Confirmed",true],["👷","Assigned",true],["🛵","On the way",true],["🔐",t.otpEntry,false],["⚙️","In Progress",false],["🎉","Completed",false]].map(([ico,lbl,done],i)=>(
+                <div key={i} style={{display:"flex",gap:10,alignItems:"center",marginBottom:i<5?10:0}}>
+                  <div style={{width:30,height:30,borderRadius:"50%",background:done?C.pGrad:C.bg3,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,border:`1px solid ${done?C.primary:C.b1}`,flexShrink:0}}>{done?"✓":ico}</div>
+                  <div style={{fontSize:13,color:done?C.t1:C.t3,fontWeight:done?700:400}}>{lbl}</div>
+                  {done&&i===2&&<div style={{marginLeft:"auto",fontSize:11,color:C.pLight,fontWeight:700}}>{eta} min</div>}
+                </div>
+              ))}
+            </Card>
+            <div style={{display:"flex",gap:10}}>
+              <Btn variant="ghost" onClick={()=>alert("Calling "+selW?.n+"...")} style={{flex:1}}>📞 Call</Btn>
+              <Btn onClick={()=>setStep(3)} style={{flex:1}}>🔐 {t.otpEntry}</Btn>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {step===3&&(
+        <div style={{minHeight:"100vh",display:"flex",flexDirection:"column",position:"relative"}}>
+          <div style={{background:C.bg1,padding:"18px 20px",display:"flex",alignItems:"center",gap:12,borderBottom:`1px solid ${C.b1}`}}>
+            <BackBtn onClick={()=>setStep(2)}/>
+            <div style={{fontSize:17,fontWeight:800,color:C.t1}}>{t.otpEntryTitle}</div>
+          </div>
+          <div style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"28px 24px",position:"relative"}}>
+            <div style={{position:"absolute",top:"15%",left:"50%",transform:"translateX(-50%)",width:280,height:280,borderRadius:"50%",background:`radial-gradient(circle,rgba(0,148,255,0.25) 0%,rgba(0,210,255,0.1) 40%,transparent 70%)`,pointerEvents:"none"}}/>
+            <div className="float" style={{width:84,height:84,borderRadius:24,background:C.pGrad,display:"flex",alignItems:"center",justifyContent:"center",fontSize:42,marginBottom:20,boxShadow:`0 16px 40px ${C.pGlow}`,position:"relative",zIndex:1}}>🔐</div>
+            <div style={{fontSize:26,fontWeight:900,color:C.t1,textAlign:"center",marginBottom:8,position:"relative",zIndex:1}}>{t.otpEntryTitle}</div>
+            <div style={{fontSize:14,color:C.t3,textAlign:"center",marginBottom:6,position:"relative",zIndex:1}}>{t.otpEntrySub}<br/><strong style={{color:C.t1}}>{selW?.n}</strong></div>
+            <div style={{background:C.primary+"15",border:`1px solid ${C.primary}25`,borderRadius:10,padding:"6px 16px",marginBottom:28,position:"relative",zIndex:1}}>
+              <span style={{fontSize:12,fontWeight:700,color:C.pLight}}>Demo: 1 2 3 4</span>
+            </div>
+            <div style={{display:"flex",gap:10,marginBottom:28,position:"relative",zIndex:1}}>
+              {otp.map((d,i)=>(
+                <input key={i} id={`w${i}`} value={d} maxLength={1} inputMode="numeric"
+                  onChange={e=>{const v=e.target.value.replace(/\D/g,"");const n=[...otp];n[i]=v;setOtp(n);if(v&&i<3)document.getElementById(`w${i+1}`)?.focus();}}
+                  onKeyDown={e=>{if(e.key==="Backspace"&&!d&&i>0)document.getElementById(`w${i-1}`)?.focus();}}
+                  style={{width:64,height:72,textAlign:"center",fontSize:28,fontWeight:900,background:d?C.bg3:C.bg2,border:`2px solid ${d?C.primary:C.b2}`,borderRadius:14,color:C.t1,fontFamily:"Inter,sans-serif",boxShadow:d?`0 0 14px ${C.pGlow}`:"none",transition:"all 0.2s"}}
+                />
+              ))}
+            </div>
+            <div style={{width:"100%",position:"relative",zIndex:1}}>
+              {otpOk?<div style={{textAlign:"center",fontSize:20,fontWeight:800,color:C.cyan}}>✅ Verified! Starting service...</div>:<Btn onClick={verifyWorkerOtp}>{t.verifyOtp} 🔓</Btn>}
+            </div>
+            <div style={{fontSize:12,color:C.t3,marginTop:16,textAlign:"center",lineHeight:1.8,position:"relative",zIndex:1}}>🛡️ Never share OTP before worker arrives at your door.</div>
+          </div>
+        </div>
+      )}
+
+      {step===4&&(
+        <div style={{minHeight:"100vh",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24,position:"relative"}}>
+          <button onClick={reset} style={{position:"absolute",top:20,left:20,width:40,height:40,borderRadius:13,background:C.bg2,border:`1px solid ${C.b2}`,color:C.t2,fontSize:18,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>🏠</button>
+          <div style={{position:"absolute",top:"10%",left:"50%",transform:"translateX(-50%)",width:250,height:250,borderRadius:"50%",background:`radial-gradient(circle,${C.cyanGlow} 0%,transparent 70%)`,pointerEvents:"none"}}/>
+          <div className="float" style={{fontSize:86,marginBottom:14,position:"relative",zIndex:1}}>🎉</div>
+          <div style={{fontSize:30,fontWeight:900,color:C.lime,marginBottom:6,zIndex:1,position:"relative"}}>{t.serviceComplete}</div>
+          <div style={{fontSize:14,color:C.t3,marginBottom:24,zIndex:1,position:"relative"}}>{selSvc?.n} · {selW?.n}</div>
+          <Card style={{width:"100%",padding:20,marginBottom:14,position:"relative",zIndex:1}}>
+            <div style={{fontSize:13,fontWeight:700,color:C.t3,marginBottom:12,textAlign:"center"}}>{t.rateExp}</div>
+            <div style={{display:"flex",justifyContent:"center",gap:8}}>
+              {[1,2,3,4,5].map(s=><span key={s} onClick={()=>setStars(s)} style={{fontSize:38,cursor:"pointer",opacity:s<=stars?1:0.2,transition:"all 0.2s",filter:s<=stars?`drop-shadow(0 0 8px ${C.gold})`:"none"}}>⭐</span>)}
+            </div>
+            {stars>0&&<div style={{textAlign:"center",marginTop:10,color:C.lime,fontWeight:700,fontSize:13}}>Thanks for {stars} ⭐!</div>}
+          </Card>
+          <Card style={{width:"100%",padding:16,marginBottom:20,position:"relative",zIndex:1}}>
+            {[["Service",`₹${selSvc?.p}`,false],["Platform Fee","₹29",false],[t.total,`₹${selSvc?.p}`,true]].map(([l,v,b],i)=>(
+              <div key={l} style={{display:"flex",justifyContent:"space-between",padding:"7px 0",borderTop:i===2?`1px solid ${C.b1}`:"none",marginTop:i===2?4:0}}>
+                <span style={{color:b?C.t1:C.t3,fontWeight:b?800:400,fontSize:b?15:13}}>{l}</span>
+                <span style={{fontSize:b?19:14,fontWeight:900,color:b?C.lime:C.t2}}>{v}</span>
+              </div>
+            ))}
+          </Card>
+          <div style={{width:"100%",position:"relative",zIndex:1}}>
+            <Btn variant="lime" onClick={reset}>{t.bookAnother} 🏠</Btn>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  /* Main screens */
+  return(
+    <div style={{minHeight:"100vh",background:C.bg,paddingBottom:80}}>
+      {/* Header */}
+      <div style={{background:C.bg1,padding:"16px 20px",display:"flex",justifyContent:"space-between",alignItems:"center",borderBottom:`1px solid ${C.b1}`,position:"sticky",top:0,zIndex:20}}>
+        <div>
+          <div style={{fontSize:24,fontWeight:900,color:C.t1,letterSpacing:-0.5}}>Homigo</div>
+          <div style={{fontSize:11,color:C.t3,marginTop:1,fontWeight:600}}>📍 Navrangpura, Ahmedabad</div>
+        </div>
+        <div style={{display:"flex",gap:8,alignItems:"center"}}>
+          <LangPicker lang={lang} setLang={setLang} t={t}/>
+          <div onClick={()=>setScreen("notifications")} style={{width:36,height:36,borderRadius:11,background:C.bg3,border:`1px solid ${C.b2}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:17,cursor:"pointer"}}>🔔</div>
+          <div onClick={()=>setScreen("profile")} style={{width:36,height:36,borderRadius:11,background:C.pGrad,display:"flex",alignItems:"center",justifyContent:"center",fontSize:17,cursor:"pointer",boxShadow:`0 4px 12px ${C.pGlow}`}}>👤</div>
+        </div>
+      </div>
+
+      {screen==="home"&&(
+        <div style={{padding:"0 16px"}}>
+          <div style={{position:"relative",margin:"14px 0"}}>
+            <span style={{position:"absolute",left:16,top:"50%",transform:"translateY(-50%)",fontSize:16,opacity:0.4}}>🔍</span>
+            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t.search}
+              style={{width:"100%",background:C.bg2,border:`1.5px solid ${search?C.primary:C.b1}`,borderRadius:13,padding:"13px 16px 13px 46px",color:C.t1,fontSize:14,boxSizing:"border-box",fontFamily:"Inter,sans-serif",boxShadow:search?`0 0 14px ${C.pGlow}`:"none",transition:"all 0.2s"}}
+            />
+          </div>
+          {/* Emergency */}
+          <div style={{borderRadius:20,padding:"18px 20px",marginBottom:16,background:`linear-gradient(135deg,#0055AA,#0094FF,#00C8FF)`,position:"relative",overflow:"hidden",boxShadow:`0 8px 32px ${C.pGlow},0 0 60px ${C.pGlowS}`}}>
+            <div style={{position:"absolute",right:-10,top:-10,fontSize:90,opacity:0.1}}>🚨</div>
+            <Tag color="rgba(255,255,255,0.7)">⚡ {t.emergency.toUpperCase()}</Tag>
+            <div style={{fontSize:22,fontWeight:900,color:"#fff",marginTop:10,marginBottom:4}}>{t.emergency}</div>
+            <div style={{fontSize:12,color:"rgba(255,255,255,0.75)",marginBottom:14}}>{t.emergencySub}</div>
+            <button onClick={()=>{setSelSvc(SERVICES[0]);setSelW(WORKERS[0]);setStep(2);}} style={{background:"rgba(255,255,255,0.95)",color:C.primary,border:"none",borderRadius:11,padding:"10px 22px",fontWeight:900,fontSize:13,cursor:"pointer",fontFamily:"Inter,sans-serif"}}>{t.bookNow} →</button>
+          </div>
+          {/* Cats */}
+          <div style={{display:"flex",gap:8,overflowX:"auto",marginBottom:14,paddingBottom:4}}>
+            {CATS.map(c=>(
+              <div key={c} onClick={()=>{setCat(c);setSearch("");}} style={{flexShrink:0,padding:"8px 16px",borderRadius:20,fontSize:12,fontWeight:800,cursor:"pointer",background:cat===c?C.pGrad:C.bg2,color:cat===c?"#fff":C.t3,border:`1px solid ${cat===c?"transparent":C.b1}`,transition:"all 0.2s",boxShadow:cat===c?`0 4px 12px ${C.pGlow}`:"none"}}>
+                {c}
+              </div>
+            ))}
+          </div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+            <div style={{fontSize:16,fontWeight:800,color:C.t1}}>{search?`"${search}"`:t.allServices}</div>
+            <Tag color={C.pLight}>{filtered.length} {t.available}</Tag>
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:8}}>
+            {filtered.map(s=>(
+              <div key={s.id} className="card-pop" onClick={()=>{setSelSvc(s);setStep(1);}} style={{background:`${s.c}10`,borderRadius:18,padding:"16px 14px",cursor:"pointer",border:`1px solid ${s.c}25`,position:"relative",overflow:"hidden",transition:"transform 0.18s, box-shadow 0.18s",boxShadow:`0 4px 20px ${s.c}15`}}>
+                <div style={{position:"absolute",top:0,left:0,right:0,height:2,background:`linear-gradient(90deg,transparent,${s.c},transparent)`}}/>
+                <div style={{fontSize:34,marginBottom:8}}>{s.e}</div>
+                <div style={{fontSize:14,fontWeight:800,color:C.t1,marginBottom:2}}>{s.n}</div>
+                <div style={{fontSize:10,fontWeight:600,color:C.t3,marginBottom:10}}>{s.cat}</div>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                  <span style={{fontSize:15,fontWeight:900,color:s.c}}>₹{s.p}</span>
+                  <span style={{fontSize:9,fontWeight:700,color:C.t3,background:"rgba(0,0,0,0.3)",borderRadius:6,padding:"2px 7px"}}>⏱ {s.t}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {screen==="bookings"&&(
+        <div style={{padding:16}}>
+          <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:20}}>
+            <BackBtn onClick={()=>setScreen("home")}/>
+            <div style={{fontSize:22,fontWeight:900,color:C.t1}}>{t.myBookings}</div>
+          </div>
+          {[
+            {s:"⚡ Electrician",w:"Ramesh Kumar",d:"Today · 2:30 PM",st:"Upcoming",c:C.primary,track:true},
+            {s:"💄 Makeup Artist",w:"Priya Sharma",d:"Yesterday · 11 AM",st:"Completed",c:C.lime,track:false},
+            {s:"🧹 Home Cleaning",w:"Sunita Devi",d:"3 days ago",st:"Completed",c:C.lime,track:false},
+          ].map((b,i)=>(
+            <Card key={i} style={{padding:16,marginBottom:12,borderLeft:`2.5px solid ${b.c}`}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:b.track?12:0}}>
+                <div>
+                  <div style={{fontSize:15,fontWeight:800,color:C.t1,marginBottom:3}}>{b.s}</div>
+                  <div style={{fontSize:12,color:C.t3}}>by {b.w}</div>
+                  <div style={{fontSize:11,color:C.t3,marginTop:4}}>🕐 {b.d}</div>
+                </div>
+                <Tag color={b.c}>{b.st}</Tag>
+              </div>
+              {b.track&&<Btn small onClick={()=>{setSelSvc(SERVICES[0]);setSelW(WORKERS[0]);setStep(2);}}>📍 Track Live</Btn>}
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {screen==="bazaar"&&(
+        <div style={{padding:16}}>
+          <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:4}}>
+            <BackBtn onClick={()=>setScreen("home")}/>
+            <div style={{fontSize:22,fontWeight:900,color:C.t1}}>⭐ {t.bazaar}</div>
+          </div>
+          <div style={{fontSize:13,color:C.t3,marginBottom:18,paddingLeft:50}}>Hire top local professionals</div>
+          {WORKERS.map(w=>(
+            <Card key={w.id} style={{padding:16,marginBottom:12}}>
+              <div style={{display:"flex",gap:12,alignItems:"center",marginBottom:14}}>
+                <div style={{width:56,height:56,borderRadius:"50%",background:C.bg3,border:`2px solid ${C.primary}33`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:28}}>{w.e}</div>
+                <div style={{flex:1}}>
+                  <div style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap",marginBottom:3}}>
+                    <span style={{fontSize:15,fontWeight:800,color:C.t1}}>{w.n}</span>
+                    <Tag color={w.c}>{t[w.tag]}</Tag>
+                  </div>
+                  <div style={{fontSize:12,color:C.pLight,fontWeight:700,marginBottom:5}}>{w.role}</div>
+                  <div style={{display:"flex",gap:10}}>
+                    <span style={{fontSize:12,color:C.gold,fontWeight:700}}>★ {w.rating}</span>
+                    <span style={{fontSize:12,color:C.t3}}>{w.jobs} jobs</span>
+                    <span style={{fontSize:12,color:C.blue}}>🛵 {w.eta} min</span>
+                  </div>
+                </div>
+                <div style={{fontSize:17,fontWeight:900,color:C.cyan}}>₹{SERVICES.find(s=>s.n===w.role)?.p||299}</div>
+              </div>
+              <div style={{display:"flex",gap:8}}>
+                <Btn small onClick={()=>{const s=SERVICES.find(sv=>sv.n===w.role)||SERVICES[0];setSelSvc(s);setSelW(w);setStep(2);}} style={{flex:1}}>{t.bookNow}</Btn>
+                <Btn small variant="ghost" style={{flex:1}}>💬 Chat</Btn>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {screen==="notifications"&&(
+        <div style={{padding:16}}>
+          <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:20}}>
+            <BackBtn onClick={()=>setScreen("home")}/>
+            <div style={{fontSize:22,fontWeight:900,color:C.t1}}>{t.alerts}</div>
+          </div>
+          {[
+            {ico:"✅",msg:"Ramesh Kumar confirmed your booking for 2:30 PM.",time:"5 min ago",c:C.cyan},
+            {ico:"📍",msg:"Your worker is 10 minutes away! Get OTP ready.",time:"14 min ago",c:C.blue},
+            {ico:"💰",msg:"20% off on cleaning services — Today only!",time:"1 hr ago",c:C.primary},
+            {ico:"🎉",msg:"Service complete. Rate your experience.",time:"Yesterday",c:C.gold},
+          ].map((n,i)=>(
+            <Card key={i} style={{padding:14,marginBottom:10,display:"flex",gap:12,alignItems:"flex-start"}}>
+              <div style={{width:40,height:40,borderRadius:12,background:n.c+"18",display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,flexShrink:0,border:`1px solid ${n.c}25`}}>{n.ico}</div>
+              <div style={{flex:1}}>
+                <div style={{fontSize:13,color:C.t2,lineHeight:1.6,fontWeight:500}}>{n.msg}</div>
+                <div style={{fontSize:11,color:C.t3,marginTop:5,fontWeight:600}}>{n.time}</div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {screen==="profile"&&(
+        <div style={{padding:16}}>
+          <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:16}}>
+            <BackBtn onClick={()=>setScreen("home")}/>
+            <div style={{fontSize:22,fontWeight:900,color:C.t1}}>{t.myProfile}</div>
+          </div>
+          <Card style={{padding:22,textAlign:"center",marginBottom:16,position:"relative",overflow:"hidden"}}>
+            <div style={{position:"absolute",top:0,left:0,right:0,height:3,background:C.pGrad}}/>
+            <div style={{position:"absolute",top:-20,left:"50%",transform:"translateX(-50%)",width:140,height:140,borderRadius:"50%",background:`radial-gradient(circle,${C.pGlow} 0%,transparent 70%)`,pointerEvents:"none"}}/>
+            <div style={{width:76,height:76,borderRadius:"50%",background:C.pGrad,display:"flex",alignItems:"center",justifyContent:"center",fontSize:36,margin:"8px auto 14px",boxShadow:`0 0 32px ${C.pGlow}, 0 0 60px ${C.pGlowS}`,position:"relative",zIndex:1}}>👤</div>
+            <div style={{fontSize:21,fontWeight:900,color:C.t1,position:"relative",zIndex:1}}>{userData?.name||"User"}</div>
+            <div style={{fontSize:12,color:C.t3,marginTop:4,position:"relative",zIndex:1}}>📍 Ahmedabad · 📱 +91 {userData?.phone||"—"}</div>
+            <div style={{display:"flex",justifyContent:"center",gap:8,marginTop:12,flexWrap:"wrap",position:"relative",zIndex:1}}>
+              <Tag color={C.primary}>12 Bookings</Tag>
+              <Tag color={C.gold}>★ Trusted</Tag>
+            </div>
+          </Card>
+          {[
+            ["📋",t.myBookings,C.blue,()=>setScreen("bookings")],
+            ["⭐",t.bazaar,C.gold,()=>setScreen("bazaar")],
+            ["💳","Payments & UPI",C.lime,()=>alert("UPI · Card · Cash ✓")],
+            ["🌐",t.langSelect,C.purple,()=>{}],
+            ["🛡️","Safety & OTP",C.primary,()=>alert("OTP system active ✅")],
+            ["❓","Help & Support",C.teal,()=>alert("📞 1800-HOMIGO")],
+          ].map(([ico,lbl,col,fn])=>(
+            <Card key={lbl} onClick={fn} style={{padding:"14px 16px",marginBottom:10,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <div style={{display:"flex",gap:12,alignItems:"center"}}>
+                <div style={{width:38,height:38,borderRadius:12,background:col+"15",display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,border:`1px solid ${col}25`}}>{ico}</div>
+                <span style={{fontSize:14,fontWeight:700,color:C.t1}}>{lbl}</span>
+              </div>
+              {lbl===t.langSelect?<LangPicker lang={lang} setLang={setLang} t={t}/>:<span style={{color:C.t3,fontSize:18}}>›</span>}
+            </Card>
+          ))}
+          <Btn variant="ghost" onClick={onSwitchWorker} style={{marginTop:4,marginBottom:10}}>👷 {t.switchWorker}</Btn>
+          <Btn variant="danger" onClick={onLogout}>🚪 {t.logout}</Btn>
+        </div>
+      )}
+
+      {/* Bottom nav */}
+      <div style={{position:"fixed",bottom:0,left:"50%",transform:"translateX(-50%)",width:"100%",maxWidth:430,background:"rgba(2,11,24,0.97)",backdropFilter:"blur(20px)",borderTop:`1px solid ${C.b1}`,display:"flex",zIndex:30}}>
+        {[["home","🏠",t.home],["bookings","📋",t.bookings],["bazaar","⭐",t.bazaar],["notifications","🔔",t.alerts],["profile","👤",t.profile]].map(it=>(
+          <div key={it[0]} onClick={()=>setScreen(it[0])} style={{flex:1,padding:"10px 0 8px",textAlign:"center",cursor:"pointer",color:screen===it[0]?C.primary:C.t3,position:"relative",transition:"color 0.2s"}}>
+            {screen===it[0]&&<div style={{position:"absolute",top:0,left:"15%",right:"15%",height:2,background:C.pGrad,borderRadius:"0 0 6px 6px",boxShadow:`0 0 10px ${C.pGlow}`,animation:"navGlow 2s ease-in-out infinite"}}/>}
+            <div style={{fontSize:20,transform:screen===it[0]?"scale(1.15)":"scale(1)",transition:"transform 0.2s"}}>{it[1]}</div>
+            <div style={{fontSize:9,fontWeight:screen===it[0]?800:600,marginTop:1}}>{it[2]}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ROOT */
+function Root(){
+  const [lang,setLang]=useState("en");
+  const [user,setUser]=useState(null);
+  const [mode,setMode]=useState(null);
+  const t=T[lang];
+
+  useEffect(()=>{
+    try{const s=localStorage.getItem("hg_user");if(s){const u=JSON.parse(s);setUser(u);setMode(u.type||"customer");}}catch(e){}
+  },[]);
+
+  const onDone=(type,u)=>{
+    setUser(u);setMode(type);
+    try{localStorage.setItem("hg_user",JSON.stringify({...u,type}));}catch(e){}
+  };
+  const onLogout=()=>{
+    try{localStorage.removeItem("hg_user");}catch(e){}
+    setUser(null);setMode(null);
+  };
+
+  if(!user) return <AuthFlow onDone={onDone} lang={lang} setLang={setLang}/>;
+  if(mode==="worker") return <WorkerApp t={t} onExit={()=>setMode("customer")} lang={lang} setLang={setLang}/>;
+  return <CustomerApp t={t} userData={user} onLogout={onLogout} onSwitchWorker={()=>setMode("worker")} lang={lang} setLang={setLang}/>;
+}
+
+ReactDOM.render(<Root/>,document.getElementById("root"));
+</script>
+</body>
+</html>
